@@ -77,7 +77,7 @@ export function useAuth() {
           localStorage.setItem('authUser', JSON.stringify(result.signUp.user))
         }
 
-        router.push('/dashboard')
+        router.push('/final-project')
 
         return result.signUp
       }
@@ -108,7 +108,7 @@ export function useAuth() {
           localStorage.setItem('authUser', JSON.stringify(result.signIn.user))
         }
 
-        router.push('/dashboard')
+        router.push('/final-project')
 
         return result.signIn
       }

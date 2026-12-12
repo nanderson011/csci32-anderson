@@ -18,7 +18,12 @@ export type ListCharactersOptions = {
   sortField?: 'name' | 'level'
   sortDirection?: 'asc' | 'desc'
 }
-
+export type SaveCharacterOptions = {
+  characterId?: string
+  name: string
+  level: number
+  sheetData: string
+}
 export class CharacterService {
   constructor(private deps: ServiceDeps) {}
 
@@ -86,6 +91,85 @@ export class CharacterService {
       orderBy,
       skip,
       take,
+    })
+  }
+  async saveCharacter(input: SaveCharacterOptions, ownerUserId: string): Promise<string> {
+    const { prisma } = this.deps
+
+    const { characterId, name, level, sheetData } = input
+
+    if (!name.trim()) {
+      throw new Error('Character name is required')
+    }
+
+    if (!Number.isInteger(level) || level < 1 || level > 20) {
+      throw new Error('Character level must be between 1 and 20')
+    }
+
+    let parsedData: unknown
+
+    try {
+      parsedData = JSON.parse(sheetData)
+    } catch {
+      throw new Error('Invalid character sheet data')
+    }
+
+    if (typeof parsedData !== 'object' || parsedData === null || Array.isArray(parsedData)) {
+      throw new Error('Invalid character sheet data')
+    }
+
+    const data = {
+      name: name.trim(),
+      level,
+      sheet_data: parsedData as Prisma.InputJsonObject,
+    }
+
+    // Update an existing character
+    if (characterId != null) {
+      const result = await prisma.character.updateMany({
+        where: {
+          character_id: characterId,
+          user_id: ownerUserId,
+        },
+        data,
+      })
+
+      if (result.count === 0) {
+        throw new Error('Character not found or access denied')
+      }
+
+      return characterId
+    }
+
+    // Create a new character
+    const character = await prisma.character.create({
+      data: {
+        ...data,
+        user_id: ownerUserId,
+      },
+    })
+
+    return character.character_id
+  }
+  async findManyForUser(ownerUserId: string) {
+    const { prisma } = this.deps
+
+    return prisma.character.findMany({
+      where: {
+        user_id: ownerUserId,
+      },
+      orderBy: [{ name: 'asc' }, { character_id: 'asc' }],
+    })
+  }
+
+  async findOneForUser(characterId: string, ownerUserId: string) {
+    const { prisma } = this.deps
+
+    return prisma.character.findFirst({
+      where: {
+        character_id: characterId,
+        user_id: ownerUserId,
+      },
     })
   }
 }

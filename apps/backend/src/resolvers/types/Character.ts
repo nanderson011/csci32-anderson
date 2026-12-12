@@ -13,5 +13,5 @@ export class Character {
 
   user_id!: string
 
-  class_id!: string
+  class_id!: string | null
 }

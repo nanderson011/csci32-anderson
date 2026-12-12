@@ -14,7 +14,7 @@ export default function Home() {
     }
 
     if (user) {
-      router.push('/dashboard')
+      router.push('/final-project')
     } else {
       router.push('/welcome')
     }

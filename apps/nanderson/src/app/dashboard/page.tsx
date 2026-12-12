@@ -89,7 +89,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div className="bg-white rounded-lg shadow-md p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-1">Secure</h3>
               <p className="text-gray-600 text-sm">JWT authentication active</p>
@@ -103,6 +103,18 @@ export default function DashboardPage() {
             <div className="bg-white rounded-lg shadow-md p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-1">Ready</h3>
               <p className="text-gray-600 text-sm">Start using the app</p>
+            </div>
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-1">Final Project</h3>
+
+              <p className="text-gray-600 text-sm mb-4">D&D Character Sheet</p>
+
+              <button
+                onClick={() => router.push('/final-project')}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+              >
+                Final Project
+              </button>
             </div>
           </div>
         </div>
