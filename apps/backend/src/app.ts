@@ -2,14 +2,14 @@ import 'reflect-metadata'
 
 import dotenv from 'dotenv'
 import Fastify from 'fastify'
-import { fileURLToPath } from 'node:url'
-import autoLoad from '@fastify/autoload'
-import { dirname, join } from 'node:path'
+
+import corsPlugin from './plugins/cors'
+import prismaPlugin from './plugins/prisma'
+import sensiblePlugin from './plugins/sensible'
+import characterServicePlugin from './plugins/service-character'
+import userServicePlugin from './plugins/user-service'
 
 import { registerGraphQL } from './utils/graphql'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
 
 dotenv.config()
 
@@ -29,17 +29,19 @@ const fastify = Fastify({
       : true,
 })
 
-void fastify.register(autoLoad, {
-  dir: join(__dirname, 'plugins'),
-  forceESM: true,
-})
+void fastify.register(corsPlugin)
+void fastify.register(prismaPlugin)
+void fastify.register(sensiblePlugin)
+void fastify.register(characterServicePlugin)
+void fastify.register(userServicePlugin)
 
 const start = async () => {
   try {
     await registerGraphQL(fastify)
 
     await fastify.listen({
-      port: 4000,
+      port: Number(process.env.PORT ?? 4000),
+      host: '0.0.0.0',
     })
   } catch (err) {
     fastify.log.error(err)
